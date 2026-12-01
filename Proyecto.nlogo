@@ -56,7 +56,7 @@ to setup
   set escudo-hasta 0
   set estado-juego "PREPARANDO MISION"
 
-  cargar-nivel 1
+  cargar-nivel nivel-seleccionado
 end
 
 ; ==========================================
@@ -143,23 +143,24 @@ to cargar-nivel [ n ]
   ]
 
   if n = 5 [
-    set tiempo 80
-    set entregas-meta 5
+    set tiempo 120
+    set entregas-meta 4
     set requiere-llave? true
     set tiene-llave? false
-    set alerta 40
+    set alerta 15
 
     crear-jugador (min-pxcor + 2) (min-pycor + 2)
     crear-meta (max-pxcor - 2) (max-pycor - 2)
 
     spawn-objetos "llave" 1
-    spawn-objetos "paquete" 5
-    spawn-objetos "bloqueo" 5
-    spawn-objetos "trampa" 5
-    spawn-poderes 3
-    spawn-trafico 18 0.14
-    spawn-patrullas 4 0.17
+    spawn-objetos "paquete" 4
+    spawn-objetos "bloqueo" 3
+    spawn-objetos "trampa" 3
+    spawn-poderes 4
+    spawn-trafico 12 0.11
+    spawn-patrullas 2 0.13
   ]
+  
 end
 
 ; ==========================================
@@ -497,7 +498,6 @@ end
 to mover-derecha
   mover-jugador 90
 end
-; ==========================================
 ; 12. MOVIMIENTO DEL TRAFICO
 ; ==========================================
 
