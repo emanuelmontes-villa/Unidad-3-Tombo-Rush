@@ -497,3 +497,341 @@ end
 to mover-derecha
   mover-jugador 90
 end
+; ==========================================
+; 12. MOVIMIENTO DEL TRAFICO
+; ==========================================
+
+to mover-trafico
+
+  ask traficos [
+
+    let frente patch-ahead 1
+
+    ifelse frente != nobody and
+    [tipo-terreno] of frente = "calle" and
+    not any? ((objetos-on frente) with [
+      tipo-obj = "bloqueo"
+    ])
+    [
+      fd vel-trafico
+
+      if random 100 < 5 [
+        set heading one-of [0 90 180 270]
+      ]
+    ]
+    [
+      set heading one-of [0 90 180 270]
+    ]
+  ]
+end
+
+; ==========================================
+; 13. INTELIGENCIA ARTIFICIAL POLICIAL
+; ==========================================
+
+to mover-patrullas
+
+  let jugador-actual one-of jugadores
+
+  if jugador-actual = nobody [ stop ]
+
+  ask patrullas [
+
+    let distancia distance jugador-actual
+
+    ifelse
+    ((nivel >= 3 and distancia < 11) or
+    (alerta >= 60 and distancia < 14))
+    [
+      set modo "persecucion"
+
+      set color ifelse-value
+        (ticks mod 6 < 3)
+        [red]
+        [blue]
+
+      face jugador-actual
+
+      set heading 90 * round (heading / 90)
+
+      let frente patch-ahead 1
+
+      ifelse frente != nobody and
+      [tipo-terreno] of frente = "calle" and
+      not any? ((objetos-on frente) with [
+        tipo-obj = "bloqueo"
+      ])
+      [
+        fd vel-patrulla * 1.25
+      ]
+      [
+        rt one-of [90 -90]
+      ]
+    ]
+    [
+      set modo "patrulla"
+      set color red
+
+      let frente patch-ahead 1
+
+      ifelse frente != nobody and
+      [tipo-terreno] of frente = "calle" and
+      not any? ((objetos-on frente) with [
+        tipo-obj = "bloqueo"
+      ])
+      [
+        fd vel-patrulla
+
+        if random 100 < 4 [
+          set heading one-of [0 90 180 270]
+        ]
+      ]
+      [
+        set heading one-of [0 90 180 270]
+      ]
+    ]
+  ]
+end
+
+; ==========================================
+; 14. COLISIONES Y RECOLECCION
+; ==========================================
+
+to verificar-colisiones
+
+  let completar-nivel? false
+
+  ask jugadores [
+
+    ; RECOGER PAQUETES
+
+    let paq one-of objetos-here with [
+      tipo-obj = "paquete"
+    ]
+
+    if paq != nobody [
+      ask paq [ die ]
+
+      set entregas-hechas entregas-hechas + 1
+      set puntos puntos + 100
+      set alerta min (list 100 (alerta + 15))
+    ]
+
+    ; RECOGER LLAVE
+
+    let llav one-of objetos-here with [
+      tipo-obj = "llave"
+    ]
+
+    if llav != nobody [
+      ask llav [ die ]
+
+      set tiene-llave? true
+      set puntos puntos + 150
+      set alerta min (list 100 (alerta + 20))
+    ]
+
+    ; TRAMPAS
+
+    let trmp one-of objetos-here with [
+      tipo-obj = "trampa"
+    ]
+
+    if trmp != nobody [
+      recibir-danio 20
+      set alerta min (list 100 (alerta + 25))
+      ask trmp [ die ]
+    ]
+
+    ; TURBO
+
+    let turbo one-of objetos-here with [
+      tipo-obj = "turbo"
+    ]
+
+    if turbo != nobody [
+      ask turbo [ die ]
+
+      set turbo-hasta ticks + 100
+      set puntos puntos + 50
+    ]
+
+    ; REPARACION
+
+    let reparacion one-of objetos-here with [
+      tipo-obj = "reparacion"
+    ]
+
+    if reparacion != nobody [
+      ask reparacion [ die ]
+
+      set integridad min (list 100 (integridad + 25))
+      set puntos puntos + 50
+    ]
+
+    ; ESCUDO
+
+    let escudo one-of objetos-here with [
+      tipo-obj = "escudo"
+    ]
+
+    if escudo != nobody [
+      ask escudo [ die ]
+
+      set escudo-hasta ticks + 100
+      set puntos puntos + 50
+    ]
+
+    ; CHOQUE CON TRAFICO
+
+    if any? traficos-here [
+      recibir-danio 15
+    ]
+
+    ; CONTACTO CON PATRULLAS
+
+    if any? patrullas-here [
+      recibir-danio 25
+      set alerta min (list 100 (alerta + 15))
+    ]
+
+    ; PUNTO DE EXTRACCION
+
+    if any? objetos-here with [
+      tipo-obj = "meta"
+    ] [
+
+      if entregas-hechas >= entregas-meta and
+      tiene-llave? [
+        set completar-nivel? true
+      ]
+    ]
+  ]
+
+  if completar-nivel? [
+    avanzar-nivel
+  ]
+end
+
+; ==========================================
+; 15. RECIBIR DAÑO
+; ==========================================
+
+to recibir-danio [ cantidad ]
+
+  if ticks-invulnerable = 0 and
+  ticks >= escudo-hasta [
+
+    set integridad max (list 0 (integridad - cantidad))
+
+    set ticks-invulnerable 15
+  ]
+end
+
+; ==========================================
+; 16. AVANZAR DE NIVEL
+; ==========================================
+
+to avanzar-nivel
+
+  set puntos puntos + (tiempo * 10) + (integridad * 2)
+
+  ifelse nivel < 5 [
+
+    set estado-juego "MISION COMPLETADA"
+
+    user-message
+      (word "¡NIVEL " nivel " COMPLETADO!"
+        "\n\nPuntuacion acumulada: " puntos
+        "\n\nPreparando el siguiente nivel...")
+
+    cargar-nivel (nivel + 1)
+
+  ]
+  [
+
+    set juego-activo? false
+    set estado-juego "VICTORIA TOTAL"
+
+    user-message
+      (word "¡FUGA TOTAL COMPLETADA!"
+        "\n\nVEX HA ESCAPADO DE SECTOR CERO"
+        "\n\nPuntuacion final: " puntos
+        "\n\n¡FELICITACIONES!")
+  ]
+end
+
+; ==========================================
+; 17. VERIFICAR DERROTA
+; ==========================================
+
+to verificar-estado-juego
+
+  if tiempo <= 0 [
+
+    set juego-activo? false
+    set estado-juego "DERROTA - TIEMPO AGOTADO"
+
+    user-message
+      (word "DERROTA"
+        "\n\nSe agoto el tiempo de la mision."
+        "\n\nPuntuacion: " puntos)
+  ]
+
+  if integridad <= 0 [
+
+    set juego-activo? false
+    set estado-juego "DERROTA - VEHICULO DESTRUIDO"
+
+    user-message
+      (word "VEHICULO DESTRUIDO"
+        "\n\nLa mision ha terminado."
+        "\n\nPuntuacion: " puntos)
+  ]
+
+  if alerta >= 100 [
+
+    set juego-activo? false
+    set estado-juego "DERROTA - ALERTA MAXIMA"
+
+    user-message
+      (word "ALERTA MAXIMA"
+        "\n\nLa policia ha acorralado a Vex."
+        "\n\nPuntuacion: " puntos)
+  ]
+end
+
+; ==========================================
+; 18. APARIENCIA DEL JUGADOR
+; ==========================================
+
+to actualizar-apariencia
+
+  ask jugadores [
+
+    ifelse ticks < escudo-hasta [
+      set color yellow
+    ]
+    [
+      ifelse ticks < turbo-hasta [
+        set color orange
+      ]
+      [
+        ifelse ticks-invulnerable > 0 [
+          set color white
+        ]
+        [
+          set color cyan
+        ]
+      ]
+    ]
+  ]
+end
+
+; ==========================================
+; 19. REINICIAR PARTIDA
+; ==========================================
+
+to reiniciar-juego
+  setup
+end
