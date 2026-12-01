@@ -498,6 +498,7 @@ end
 to mover-derecha
   mover-jugador 90
 end
+; ==========================================
 ; 12. MOVIMIENTO DEL TRAFICO
 ; ==========================================
 
@@ -734,30 +735,29 @@ end
 
 to avanzar-nivel
 
-  set puntos puntos + (tiempo * 10) + (integridad * 2)
-
+  
   ifelse nivel < 5 [
+    set estado-juego (word "NIVEL " nivel " COMPLETADO")
 
-    set estado-juego "MISION COMPLETADA"
-
-    user-message
-      (word "¡NIVEL " nivel " COMPLETADO!"
-        "\n\nPuntuacion acumulada: " puntos
-        "\n\nPreparando el siguiente nivel...")
+    if nivel = 1 [
+      user-message "Nivel 1 — Primer recorrido"
+    ]
+    if nivel = 2 [
+      user-message "Nivel 2 — Más vigilancia"
+    ]
+    if nivel = 3 [
+      user-message "Nivel 3 — La llave perdida"
+    ]
+    if nivel = 4 [
+      user-message "Nivel 4 — Camino complicado"
+    ]
 
     cargar-nivel (nivel + 1)
-
   ]
   [
-
     set juego-activo? false
     set estado-juego "VICTORIA TOTAL"
-
-    user-message
-      (word "¡FUGA TOTAL COMPLETADA!"
-        "\n\nVEX HA ESCAPADO DE SECTOR CERO"
-        "\n\nPuntuacion final: " puntos
-        "\n\n¡FELICITACIONES!")
+    user-message "Vex se volo de los tombos"
   ]
 end
 
@@ -786,7 +786,7 @@ to verificar-estado-juego
     user-message
       (word "VEHICULO DESTRUIDO"
         "\n\nLa mision ha terminado."
-        "\n\nPuntuacion: " puntos)
+       )
   ]
 
   if alerta >= 100 [
@@ -797,7 +797,7 @@ to verificar-estado-juego
     user-message
       (word "ALERTA MAXIMA"
         "\n\nLa policia ha acorralado a Vex."
-        "\n\nPuntuacion: " puntos)
+        )
   ]
 end
 
