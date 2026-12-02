@@ -1,5 +1,5 @@
 # Unidad-3-Tombo-Rush
--Cómo Jugar                                                                                                                                                             Cómo jugar
+-Cómo Jugar                                                                                                                                                             
 1. Abrir el archivo juego.nlogo en NetLogo (versión 6.x o superior).
 2. Presionar iniciar para iniciar el escenario.
 3. Presionar jugar para comenzar la partida.
