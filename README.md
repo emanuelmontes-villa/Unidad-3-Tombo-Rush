@@ -34,7 +34,7 @@ Cómo se pierde
 Vex comienza con una misión sencilla para conocer las calles y acostumbrarse a conducir. Debe recoger los primeros paquetes mientras evita el tráfico y las patrullas
 que se encuentran en la zona.
 
-![Nivel 1](/Imagenes/nivel1.png.jpeg)
+![Nivel 1](/Imagenes/Nivel1.png.jpeg)
 
 ### Nivel 2 — Más vigilancia
 Las cosas empiezan a complicarse. Hay más movimiento en las calles y las patrullas representan un mayor peligro. Vex debe estar más atento para no perder tiempo ni 
